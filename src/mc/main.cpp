@@ -25,8 +25,9 @@ int main()
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glfwWindowHint(GLFW_SAMPLES, 4);
 
-	GLFWwindow* window = glfwCreateWindow(800, 600, "MiddleCore", nullptr, nullptr);
+	GLFWwindow* window = glfwCreateWindow(1280, 720, "MiddleCore", nullptr, nullptr);
 	if (window == nullptr)
 	{
 		printf("window was nullptr");
@@ -35,6 +36,8 @@ int main()
 	}
 
 	glfwMakeContextCurrent(window);
+
+	//glEnable(GL_MULTISAMPLE);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
@@ -47,9 +50,16 @@ int main()
 
 	float vertices[] =
 	{
-		-0.5f, -0.5f, 0.0f, // Left Bottom
-		 0.5f, -0.5f, 0.0f, // Right Bottom
-		 0.0f,  0.5f, 0.0f // Middle Top
+		-0.5f, 0.5f, 0.0f, // Left Top
+		0.5f, -0.5f, 0.0f, // Right Bottom
+		0.5f, 0.5f, 0.0f, // Right Top
+		-0.5f,  -0.5f, 0.0f // Left Bottom
+	};
+
+	unsigned int indices[] =
+	{
+		0, 1, 2, // First Triangle
+		0, 1, 3 // Second Triangle
 	};
 
 	// Vertex Shader
@@ -143,10 +153,18 @@ int main()
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-	// 3. Set attribute pointer
+	// 3. EBO - Element Buffer Object
+	unsigned int EBO;
+	glGenBuffers(1, &EBO);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+	// 4. Set attribute pointer
 	const int attributeSize = 3;
 	glVertexAttribPointer(0, attributeSize, GL_FLOAT, GL_FALSE, attributeSize * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
+
+	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 	while (!glfwWindowShouldClose(window))
 	{
@@ -157,7 +175,8 @@ int main()
 
 		glUseProgram(shaderProgram);
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
