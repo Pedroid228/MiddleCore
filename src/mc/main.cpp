@@ -2,9 +2,7 @@
 #include "GLFW/glfw3.h"
 #include <cstdlib>
 #include <stdio.h>
-#include <fstream>
-#include <string>
-#include <sstream>
+#include "mc/render/Shader/Shader.h"
 
 void OnFrameBufferSizeChanged(GLFWwindow* window, int width, int height)
 {
@@ -62,85 +60,7 @@ int main()
 		0, 1, 3 // Second Triangle
 	};
 
-	// Vertex Shader
-	unsigned int vertexShader;
-	vertexShader = glCreateShader(GL_VERTEX_SHADER);
-
-	{
-		std::ifstream file("assets/shaders/basic.vert");
-		std::stringstream buffer;
-		buffer << file.rdbuf();
-		std::string source_str = buffer.str();
-		const char* source_chars = source_str.c_str();
-
-		glShaderSource(vertexShader, 1, &source_chars, NULL);
-		glCompileShader(vertexShader);
-
-		const int infoLogBufferSize = 512;
-		int success;
-		char infoLog[infoLogBufferSize];
-		glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-
-		if (success == false)
-		{
-			glGetShaderInfoLog(vertexShader, infoLogBufferSize, NULL, infoLog);
-			printf("------- Vertex Shader Compile Error -------\n");
-			printf("%s", infoLog);
-		}
-	}
-
-	// Fragment Shader
-	unsigned int fragmentShader;
-	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-
-	{
-		std::ifstream file("assets/shaders/basic.frag");
-		std::stringstream buffer;
-		buffer << file.rdbuf();
-		std::string source_str = buffer.str();
-		const char* source_chars = source_str.c_str();
-
-		glShaderSource(fragmentShader, 1, &source_chars, NULL);
-		glCompileShader(fragmentShader);
-
-		const int infoLogBufferSize = 512;
-		int success;
-		char infoLog[infoLogBufferSize];
-		glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-
-		if (success == false)
-		{
-			glGetShaderInfoLog(fragmentShader, infoLogBufferSize, NULL, infoLog);
-			printf("------- Fragment Shader Compile Error -------\n");
-			printf("%s", infoLog);
-		}
-	}
-
-	// Shader Program
-	unsigned int shaderProgram;
-	shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram, fragmentShader);
-	glLinkProgram(shaderProgram);
-
-	{
-		const int infoLogBufferSize = 512;
-		int success;
-		char infoLog[infoLogBufferSize];
-
-		glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-
-		if (success == false)
-		{
-			glGetProgramInfoLog(shaderProgram, infoLogBufferSize, NULL, infoLog);
-			printf("------- Shader Program Linking Error -------\n");
-			printf("%s", infoLog);
-		}
-	}
-
-	// Delete Shaders
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
+	mc::render::Shader shader("assets/shaders/basic.vert", "assets/shaders/basic.frag");
 
 	// 1. VAO - Vertex Array
 	unsigned int VAO;
@@ -173,7 +93,7 @@ int main()
 		glClearColor(0.051f, 0.067f, 0.090f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		glUseProgram(shaderProgram);
+		glUseProgram(shader.ID);
 		glBindVertexArray(VAO);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);

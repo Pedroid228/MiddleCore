@@ -10,13 +10,15 @@ class Path
 {
 public:
 	Path();
+	Path(const char *path);
 
 	const String &ToString() const;
 	const NativeString &ToNative() const;
 
 private:
+	mutable bool IsNativeCached = false;
 	String Content;
-	NativeString NativeContent;
+	mutable NativeString NativeContent;
 };
 //------------------------------------------------------------------------------------------------------------
 } // namespace mc
