@@ -62,7 +62,7 @@ int main()
 
 	mc::render::Shader shader("assets/shaders/basic.vert", "assets/shaders/basic.frag");
 
-	// 1. VAO - Vertex Array
+	// 1. VAO - Vertex Array Object
 	unsigned int VAO;
 	glGenVertexArrays(1, &VAO);
 	glBindVertexArray(VAO);
