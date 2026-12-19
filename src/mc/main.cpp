@@ -84,7 +84,7 @@ int main()
 	glVertexAttribPointer(0, attributeSize, GL_FLOAT, GL_FALSE, attributeSize * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
 	while (!glfwWindowShouldClose(window))
 	{
@@ -94,6 +94,12 @@ int main()
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		glUseProgram(shader.ID);
+
+		const int colorLocation = glGetUniformLocation(shader.ID, "ourColor");
+		const double t = glfwGetTime();
+		const float greenValue = (float)sin(t) / 2.0f + 0.5f;
+		glUniform4f(colorLocation, 0.0f, greenValue, 0.0f, 1.0f);
+
 		glBindVertexArray(VAO);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
